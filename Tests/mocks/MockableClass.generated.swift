@@ -1,10 +1,9 @@
-// Generated using Sourcery 0.15.0 — https://github.com/krzysztofzablocki/Sourcery
+// Generated using Sourcery 1.0.2 — https://github.com/krzysztofzablocki/Sourcery
 // DO NOT EDIT
 
 // swiftlint:disable line_length
 // swiftlint:disable variable_name
 
-import Starscream
 @testable import SwiftPhoenixClient
 
 
@@ -132,7 +131,8 @@ class ChannelMock: Channel {
     }
     var delegateOnCloseToCallbackReturnValue: Int!
 
-    override func delegateOnClose<Target: AnyObject>(to owner: Target,                                                   callback: @escaping ((Target, Message) -> Void)) -> Int {
+    override func delegateOnClose<Target: AnyObject>(to owner: Target,
+                                                 callback: @escaping ((Target, Message) -> Void)) -> Int {
         delegateOnCloseToCallbackCallsCount += 1
         return delegateOnCloseToCallbackReturnValue
     }
@@ -163,7 +163,8 @@ class ChannelMock: Channel {
     }
     var delegateOnErrorToCallbackReturnValue: Int!
 
-    override func delegateOnError<Target: AnyObject>(to owner: Target,                                                   callback: @escaping ((Target, Message) -> Void)) -> Int {
+    override func delegateOnError<Target: AnyObject>(to owner: Target,
+                                                 callback: @escaping ((Target, Message) -> Void)) -> Int {
         delegateOnErrorToCallbackCallsCount += 1
         return delegateOnErrorToCallbackReturnValue
     }
@@ -194,7 +195,9 @@ class ChannelMock: Channel {
     }
     var delegateOnToCallbackReturnValue: Int!
 
-    override func delegateOn<Target: AnyObject>(_ event: String,                                              to owner: Target,                                              callback: @escaping ((Target, Message) -> Void)) -> Int {
+    override func delegateOn<Target: AnyObject>(_ event: String,
+                                            to owner: Target,
+                                            callback: @escaping ((Target, Message) -> Void)) -> Int {
         delegateOnToCallbackCallsCount += 1
         return delegateOnToCallbackReturnValue
     }
@@ -226,7 +229,9 @@ class ChannelMock: Channel {
     var pushPayloadTimeoutReturnValue: Push!
     var pushPayloadTimeoutClosure: ((String, Payload, TimeInterval) -> Push)?
 
-    override func push(_ event: String,                     payload: Payload,                     timeout: TimeInterval = Defaults.timeoutInterval) -> Push {
+    override func push(_ event: String,
+                   payload: Payload,
+                   timeout: TimeInterval = Defaults.timeoutInterval) -> Push {
         pushPayloadTimeoutCallsCount += 1
     pushPayloadTimeoutReceivedArguments = (event: event, payload: payload, timeout: timeout)
         return pushPayloadTimeoutClosure.map({ $0(event, payload, timeout) }) ?? pushPayloadTimeoutReturnValue
@@ -340,7 +345,10 @@ class ChannelMock: Channel {
     var triggerEventPayloadRefJoinRefReceivedArguments: (event: String, payload: Payload, ref: String, joinRef: String?)?
     var triggerEventPayloadRefJoinRefClosure: ((String, Payload, String, String?) -> Void)?
 
-    override func trigger(event: String,                 payload: Payload = [:],                 ref: String = "",                 joinRef: String? = nil) {
+    override func trigger(event: String,
+               payload: Payload = [:],
+               ref: String = "",
+               joinRef: String? = nil) {
         triggerEventPayloadRefJoinRefCallsCount += 1
     triggerEventPayloadRefJoinRefReceivedArguments = (event: event, payload: payload, ref: ref, joinRef: joinRef)
         triggerEventPayloadRefJoinRefClosure?(event, payload, ref, joinRef)
@@ -454,7 +462,8 @@ class PushMock: Push {
     var receiveCallbackReturnValue: Push!
     var receiveCallbackClosure: ((String, @escaping ((Message) -> ())) -> Push)?
 
-    override func receive(_ status: String,                        callback: @escaping ((Message) -> ())) -> Push {
+    override func receive(_ status: String,
+                      callback: @escaping ((Message) -> ())) -> Push {
         receiveCallbackCallsCount += 1
     receiveCallbackReceivedArguments = (status: status, callback: callback)
         return receiveCallbackClosure.map({ $0(status, callback) }) ?? receiveCallbackReturnValue
@@ -469,7 +478,9 @@ class PushMock: Push {
     }
     var delegateReceiveToCallbackReturnValue: Push!
 
-    override func delegateReceive<Target: AnyObject>(_ status: String,                                                   to owner: Target,                                                   callback: @escaping ((Target, Message) -> ())) -> Push {
+    override func delegateReceive<Target: AnyObject>(_ status: String,
+                                                 to owner: Target,
+                                                 callback: @escaping ((Target, Message) -> ())) -> Push {
         delegateReceiveToCallbackCallsCount += 1
         return delegateReceiveToCallbackReturnValue
     }
@@ -569,16 +580,21 @@ class PushMock: Push {
 
 }
 class SocketMock: Socket {
+    override var endPointUrl: URL {
+        get { return underlyingEndPointUrl }
+        set(value) { underlyingEndPointUrl = value }
+    }
+    var underlyingEndPointUrl: (URL)!
     override var encode: ([String: Any]) -> Data {
         get { return underlyingEncode }
         set(value) { underlyingEncode = value }
     }
     var underlyingEncode: (([String: Any]) -> Data)!
-    var decodeSetCount: Int = 0
-    var decodeDidGetSet: Bool { return decodeSetCount > 0 }
     override var decode: (Data) -> [String: Any]? {
-        didSet { decodeSetCount += 1 }
+        get { return underlyingDecode }
+        set(value) { underlyingDecode = value }
     }
+    var underlyingDecode: ((Data) -> [String: Any]?)!
     override var timeout: TimeInterval {
         get { return underlyingTimeout }
         set(value) { underlyingTimeout = value }
@@ -594,6 +610,11 @@ class SocketMock: Socket {
         set(value) { underlyingReconnectAfter = value }
     }
     var underlyingReconnectAfter: ((Int) -> TimeInterval)!
+    override var rejoinAfter: (Int) -> TimeInterval {
+        get { return underlyingRejoinAfter }
+        set(value) { underlyingRejoinAfter = value }
+    }
+    var underlyingRejoinAfter: ((Int) -> TimeInterval)!
     var loggerSetCount: Int = 0
     var loggerDidGetSet: Bool { return loggerSetCount > 0 }
     override var logger: ((String) -> Void)? {
@@ -609,11 +630,6 @@ class SocketMock: Socket {
         set(value) { underlyingDisableSSLCertValidation = value }
     }
     var underlyingDisableSSLCertValidation: (Bool)!
-    var securitySetCount: Int = 0
-    var securityDidGetSet: Bool { return securitySetCount > 0 }
-    override var security: SSLTrustValidator? {
-        didSet { securitySetCount += 1 }
-    }
     var enabledSSLCipherSuitesSetCount: Int = 0
     var enabledSSLCipherSuitesDidGetSet: Bool { return enabledSSLCipherSuitesSetCount > 0 }
     override var enabledSSLCipherSuites: [SSLCipherSuite]? {
@@ -629,6 +645,11 @@ class SocketMock: Socket {
         set(value) { underlyingRef = value }
     }
     var underlyingRef: (UInt64)!
+    override var heartbeatQueue: DispatchQueue {
+        get { return underlyingHeartbeatQueue }
+        set(value) { underlyingHeartbeatQueue = value }
+    }
+    var underlyingHeartbeatQueue: (DispatchQueue)!
     var heartbeatTimerSetCount: Int = 0
     var heartbeatTimerDidGetSet: Bool { return heartbeatTimerSetCount > 0 }
     override var heartbeatTimer: HeartbeatTimer? {
@@ -644,23 +665,34 @@ class SocketMock: Socket {
         set(value) { underlyingReconnectTimer = value }
     }
     var underlyingReconnectTimer: (TimeoutTimer)!
+    override var closeWasClean: Bool {
+        get { return underlyingCloseWasClean }
+        set(value) { underlyingCloseWasClean = value }
+    }
+    var underlyingCloseWasClean: (Bool)!
     var connectionSetCount: Int = 0
     var connectionDidGetSet: Bool { return connectionSetCount > 0 }
-    override var connection: WebSocketClient? {
+    override var connection: PhoenixTransport? {
         didSet { connectionSetCount += 1 }
     }
 
 
     //MARK: - init
 
-    var initParamsReceivedArguments: (endPoint: String, params: [String: Any]?)?
-    var initParamsClosure: ((String, [String: Any]?) -> Void)?
+    var initParamsReceivedArguments: (endPoint: String, params: Payload?)?
+    var initParamsClosure: ((String, Payload?) -> Void)?
 
 
     //MARK: - init
 
-    var initEndPointTransportParamsReceivedArguments: (endPoint: String, transport: (URL) -> WebSocketClient, params: [String: Any]?)?
-    var initEndPointTransportParamsClosure: ((String, @escaping ((URL) -> WebSocketClient), [String: Any]?) -> Void)?
+    var initParamsClosureReceivedArguments: (endPoint: String, paramsClosure: PayloadClosure?)?
+    var initParamsClosureClosure: ((String, PayloadClosure?) -> Void)?
+
+
+    //MARK: - init
+
+    var initEndPointTransportParamsClosureReceivedArguments: (endPoint: String, transport: (URL) -> PhoenixTransport, paramsClosure: PayloadClosure?)?
+    var initEndPointTransportParamsClosureClosure: ((String, @escaping ((URL) -> PhoenixTransport), PayloadClosure?) -> Void)?
 
 
     //MARK: - deinit
@@ -692,10 +724,11 @@ class SocketMock: Socket {
     var disconnectCodeCallbackCalled: Bool {
         return disconnectCodeCallbackCallsCount > 0
     }
-    var disconnectCodeCallbackReceivedArguments: (code: CloseCode?, callback: (() -> Void)?)?
-    var disconnectCodeCallbackClosure: ((CloseCode?, (() -> Void)?) -> Void)?
+    var disconnectCodeCallbackReceivedArguments: (code: CloseCode, callback: (() -> Void)?)?
+    var disconnectCodeCallbackClosure: ((CloseCode, (() -> Void)?) -> Void)?
 
-    override func disconnect(code: CloseCode? = nil,                           callback: (() -> Void)? = nil) {
+    override func disconnect(code: CloseCode = CloseCode.normal,
+                         callback: (() -> Void)? = nil) {
         disconnectCodeCallbackCallsCount += 1
     disconnectCodeCallbackReceivedArguments = (code: code, callback: callback)
         disconnectCodeCallbackClosure?(code, callback)
@@ -708,10 +741,10 @@ class SocketMock: Socket {
     var teardownCodeCallbackCalled: Bool {
         return teardownCodeCallbackCallsCount > 0
     }
-    var teardownCodeCallbackReceivedArguments: (code: CloseCode?, callback: (() -> Void)?)?
-    var teardownCodeCallbackClosure: ((CloseCode?, (() -> Void)?) -> Void)?
+    var teardownCodeCallbackReceivedArguments: (code: CloseCode, callback: (() -> Void)?)?
+    var teardownCodeCallbackClosure: ((CloseCode, (() -> Void)?) -> Void)?
 
-    override func teardown(code: CloseCode? = nil, callback: (() -> Void)? = nil) {
+    override func teardown(code: CloseCode = CloseCode.normal, callback: (() -> Void)? = nil) {
         teardownCodeCallbackCallsCount += 1
     teardownCodeCallbackReceivedArguments = (code: code, callback: callback)
         teardownCodeCallbackClosure?(code, callback)
@@ -725,12 +758,13 @@ class SocketMock: Socket {
         return onOpenCallbackCallsCount > 0
     }
     var onOpenCallbackReceivedCallback: (() -> Void)?
-    var onOpenCallbackClosure: ((@escaping () -> Void) -> Void)?
+    var onOpenCallbackReturnValue: String!
+    var onOpenCallbackClosure: ((@escaping () -> Void) -> String)?
 
-    override func onOpen(callback: @escaping () -> Void) {
+    override func onOpen(callback: @escaping () -> Void) -> String {
         onOpenCallbackCallsCount += 1
         onOpenCallbackReceivedCallback = callback
-        onOpenCallbackClosure?(callback)
+        return onOpenCallbackClosure.map({ $0(callback) }) ?? makeRefReturnValue
     }
 
 
@@ -740,9 +774,12 @@ class SocketMock: Socket {
     var delegateOnOpenToCallbackCalled: Bool {
         return delegateOnOpenToCallbackCallsCount > 0
     }
+    var delegateOnOpenToCallbackReturnValue: String!
 
-    override func delegateOnOpen<T: AnyObject>(to owner: T,                                             callback: @escaping ((T) -> Void)) {
+    override func delegateOnOpen<T: AnyObject>(to owner: T,
+                                           callback: @escaping ((T) -> Void)) -> String {
         delegateOnOpenToCallbackCallsCount += 1
+        return makeRefReturnValue
     }
 
 
@@ -753,12 +790,13 @@ class SocketMock: Socket {
         return onCloseCallbackCallsCount > 0
     }
     var onCloseCallbackReceivedCallback: (() -> Void)?
-    var onCloseCallbackClosure: ((@escaping () -> Void) -> Void)?
+    var onCloseCallbackReturnValue: String!
+    var onCloseCallbackClosure: ((@escaping () -> Void) -> String)?
 
-    override func onClose(callback: @escaping () -> Void) {
+    override func onClose(callback: @escaping () -> Void) -> String {
         onCloseCallbackCallsCount += 1
         onCloseCallbackReceivedCallback = callback
-        onCloseCallbackClosure?(callback)
+        return onCloseCallbackClosure.map({ $0(callback) }) ?? makeRefReturnValue
     }
 
 
@@ -768,9 +806,12 @@ class SocketMock: Socket {
     var delegateOnCloseToCallbackCalled: Bool {
         return delegateOnCloseToCallbackCallsCount > 0
     }
+    var delegateOnCloseToCallbackReturnValue: String!
 
-    override func delegateOnClose<T: AnyObject>(to owner: T,                                              callback: @escaping ((T) -> Void)) {
+    override func delegateOnClose<T: AnyObject>(to owner: T,
+                                            callback: @escaping ((T) -> Void)) -> String {
         delegateOnCloseToCallbackCallsCount += 1
+        return makeRefReturnValue
     }
 
 
@@ -781,12 +822,13 @@ class SocketMock: Socket {
         return onErrorCallbackCallsCount > 0
     }
     var onErrorCallbackReceivedCallback: ((Error) -> Void)?
-    var onErrorCallbackClosure: ((@escaping (Error) -> Void) -> Void)?
+    var onErrorCallbackReturnValue: String!
+    var onErrorCallbackClosure: ((@escaping (Error) -> Void) -> String)?
 
-    override func onError(callback: @escaping (Error) -> Void) {
+    override func onError(callback: @escaping (Error) -> Void) -> String {
         onErrorCallbackCallsCount += 1
         onErrorCallbackReceivedCallback = callback
-        onErrorCallbackClosure?(callback)
+        return onErrorCallbackClosure.map({ $0(callback) }) ?? makeRefReturnValue
     }
 
 
@@ -796,9 +838,12 @@ class SocketMock: Socket {
     var delegateOnErrorToCallbackCalled: Bool {
         return delegateOnErrorToCallbackCallsCount > 0
     }
+    var delegateOnErrorToCallbackReturnValue: String!
 
-    override func delegateOnError<T: AnyObject>(to owner: T,                                              callback: @escaping ((T, Error) -> Void)) {
+    override func delegateOnError<T: AnyObject>(to owner: T,
+                                            callback: @escaping ((T, Error) -> Void)) -> String {
         delegateOnErrorToCallbackCallsCount += 1
+        return makeRefReturnValue
     }
 
 
@@ -809,12 +854,13 @@ class SocketMock: Socket {
         return onMessageCallbackCallsCount > 0
     }
     var onMessageCallbackReceivedCallback: ((Message) -> Void)?
-    var onMessageCallbackClosure: ((@escaping (Message) -> Void) -> Void)?
+    var onMessageCallbackReturnValue: String!
+    var onMessageCallbackClosure: ((@escaping (Message) -> Void) -> String)?
 
-    override func onMessage(callback: @escaping (Message) -> Void) {
+    override func onMessage(callback: @escaping (Message) -> Void) -> String {
         onMessageCallbackCallsCount += 1
         onMessageCallbackReceivedCallback = callback
-        onMessageCallbackClosure?(callback)
+        return onMessageCallbackClosure.map({ $0(callback) }) ?? makeRefReturnValue
     }
 
 
@@ -824,9 +870,12 @@ class SocketMock: Socket {
     var delegateOnMessageToCallbackCalled: Bool {
         return delegateOnMessageToCallbackCallsCount > 0
     }
+    var delegateOnMessageToCallbackReturnValue: String!
 
-    override func delegateOnMessage<T: AnyObject>(to owner: T,                                                callback: @escaping ((T, Message) -> Void)) {
+    override func delegateOnMessage<T: AnyObject>(to owner: T,
+                                              callback: @escaping ((T, Message) -> Void)) -> String {
         delegateOnMessageToCallbackCallsCount += 1
+        return makeRefReturnValue
     }
 
 
@@ -854,7 +903,8 @@ class SocketMock: Socket {
     var channelParamsReturnValue: Channel!
     var channelParamsClosure: ((String, [String: Any]) -> Channel)?
 
-    override func channel(_ topic: String,                        params: [String: Any] = [:]) -> Channel {
+    override func channel(_ topic: String,
+                      params: [String: Any] = [:]) -> Channel {
         channelParamsCallsCount += 1
     channelParamsReceivedArguments = (topic: topic, params: params)
         return channelParamsClosure.map({ $0(topic, params) }) ?? channelParamsReturnValue
@@ -877,6 +927,22 @@ class SocketMock: Socket {
     }
 
 
+    //MARK: - off
+
+    var offCallsCount = 0
+    var offCalled: Bool {
+        return offCallsCount > 0
+    }
+    var offReceivedRefs: [String]?
+    var offClosure: (([String]) -> Void)?
+
+    override func off(_ refs: [String]) {
+        offCallsCount += 1
+        offReceivedRefs = refs
+        offClosure?(refs)
+    }
+
+
     //MARK: - push
 
     var pushTopicEventPayloadRefJoinRefCallsCount = 0
@@ -886,7 +952,11 @@ class SocketMock: Socket {
     var pushTopicEventPayloadRefJoinRefReceivedArguments: (topic: String, event: String, payload: Payload, ref: String?, joinRef: String?)?
     var pushTopicEventPayloadRefJoinRefClosure: ((String, String, Payload, String?, String?) -> Void)?
 
-    override func push(topic: String,                       event: String,                       payload: Payload,                       ref: String? = nil,                       joinRef: String? = nil) {
+    override func push(topic: String,
+                     event: String,
+                     payload: Payload,
+                     ref: String? = nil,
+                     joinRef: String? = nil) {
         pushTopicEventPayloadRefJoinRefCallsCount += 1
     pushTopicEventPayloadRefJoinRefReceivedArguments = (topic: topic, event: event, payload: payload, ref: ref, joinRef: joinRef)
         pushTopicEventPayloadRefJoinRefClosure?(topic, event, payload, ref, joinRef)
@@ -1014,6 +1084,38 @@ class SocketMock: Socket {
     }
 
 
+    //MARK: - removeFromSendBuffer
+
+    var removeFromSendBufferRefCallsCount = 0
+    var removeFromSendBufferRefCalled: Bool {
+        return removeFromSendBufferRefCallsCount > 0
+    }
+    var removeFromSendBufferRefReceivedRef: String?
+    var removeFromSendBufferRefClosure: ((String) -> Void)?
+
+    override func removeFromSendBuffer(ref: String) {
+        removeFromSendBufferRefCallsCount += 1
+        removeFromSendBufferRefReceivedRef = ref
+        removeFromSendBufferRefClosure?(ref)
+    }
+
+
+    //MARK: - leaveOpenTopic
+
+    var leaveOpenTopicTopicCallsCount = 0
+    var leaveOpenTopicTopicCalled: Bool {
+        return leaveOpenTopicTopicCallsCount > 0
+    }
+    var leaveOpenTopicTopicReceivedTopic: String?
+    var leaveOpenTopicTopicClosure: ((String) -> Void)?
+
+    override func leaveOpenTopic(topic: String) {
+        leaveOpenTopicTopicCallsCount += 1
+        leaveOpenTopicTopicReceivedTopic = topic
+        leaveOpenTopicTopicClosure?(topic)
+    }
+
+
     //MARK: - resetHeartbeat
 
     var resetHeartbeatCallsCount = 0
@@ -1039,6 +1141,84 @@ class SocketMock: Socket {
     override func sendHeartbeat() {
         sendHeartbeatCallsCount += 1
         sendHeartbeatClosure?()
+    }
+
+
+    //MARK: - abnormalClose
+
+    var abnormalCloseCallsCount = 0
+    var abnormalCloseCalled: Bool {
+        return abnormalCloseCallsCount > 0
+    }
+    var abnormalCloseReceivedReason: String?
+    var abnormalCloseClosure: ((String) -> Void)?
+
+    override func abnormalClose(_ reason: String) {
+        abnormalCloseCallsCount += 1
+        abnormalCloseReceivedReason = reason
+        abnormalCloseClosure?(reason)
+    }
+
+
+    //MARK: - onOpen
+
+    var onOpenCallsCount = 0
+    var onOpenCalled: Bool {
+        return onOpenCallsCount > 0
+    }
+    var onOpenClosure: (() -> Void)?
+
+    override func onOpen() {
+        onOpenCallsCount += 1
+        onOpenClosure?()
+    }
+
+
+    //MARK: - onError
+
+    var onErrorErrorCallsCount = 0
+    var onErrorErrorCalled: Bool {
+        return onErrorErrorCallsCount > 0
+    }
+    var onErrorErrorReceivedError: Error?
+    var onErrorErrorClosure: ((Error) -> Void)?
+
+    override func onError(error: Error) {
+        onErrorErrorCallsCount += 1
+        onErrorErrorReceivedError = error
+        onErrorErrorClosure?(error)
+    }
+
+
+    //MARK: - onMessage
+
+    var onMessageMessageCallsCount = 0
+    var onMessageMessageCalled: Bool {
+        return onMessageMessageCallsCount > 0
+    }
+    var onMessageMessageReceivedMessage: String?
+    var onMessageMessageClosure: ((String) -> Void)?
+
+    override func onMessage(message: String) {
+        onMessageMessageCallsCount += 1
+        onMessageMessageReceivedMessage = message
+        onMessageMessageClosure?(message)
+    }
+
+
+    //MARK: - onClose
+
+    var onCloseCodeCallsCount = 0
+    var onCloseCodeCalled: Bool {
+        return onCloseCodeCallsCount > 0
+    }
+    var onCloseCodeReceivedCode: Int?
+    var onCloseCodeClosure: ((Int) -> Void)?
+
+    override func onClose(code: Int) {
+        onCloseCodeCallsCount += 1
+        onCloseCodeReceivedCode = code
+        onCloseCodeClosure?(code)
     }
 
 
